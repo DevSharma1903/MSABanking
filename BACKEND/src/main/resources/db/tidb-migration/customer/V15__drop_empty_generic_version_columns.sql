@@ -6,7 +6,7 @@
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'branches' AND column_name = 'bra_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `branches` WHERE `bra_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `branches` WHERE `bra_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -24,7 +24,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'customer_addresses' AND column_name = 'cad_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `customer_addresses` WHERE `cad_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `customer_addresses` WHERE `cad_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -42,7 +42,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'customer_classification_types' AND column_name = 'cct_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `customer_classification_types` WHERE `cct_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `customer_classification_types` WHERE `cct_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -60,7 +60,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'customer_details' AND column_name = 'cud_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `customer_details` WHERE `cud_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `customer_details` WHERE `cud_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -78,7 +78,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'customer_emails' AND column_name = 'cem_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `customer_emails` WHERE `cem_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `customer_emails` WHERE `cem_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -96,7 +96,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'customer_identity_proofs' AND column_name = 'cip_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `customer_identity_proofs` WHERE `cip_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `customer_identity_proofs` WHERE `cip_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -114,7 +114,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'customer_phone_numbers' AND column_name = 'cph_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `customer_phone_numbers` WHERE `cph_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `customer_phone_numbers` WHERE `cph_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -132,7 +132,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'customers' AND column_name = 'cus_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `customers` WHERE `cus_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `customers` WHERE `cus_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -150,7 +150,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'employee_profile' AND column_name = 'emp_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `employee_profile` WHERE `emp_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `employee_profile` WHERE `emp_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -168,7 +168,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'roles' AND column_name = 'rol_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `roles` WHERE `rol_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `roles` WHERE `rol_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -186,7 +186,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'user_credentials' AND column_name = 'ucr_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `user_credentials` WHERE `ucr_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `user_credentials` WHERE `ucr_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -204,7 +204,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'user_password_history' AND column_name = 'uph_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `user_password_history` WHERE `uph_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `user_password_history` WHERE `uph_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -222,7 +222,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'user_roles' AND column_name = 'ur_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `user_roles` WHERE `ur_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `user_roles` WHERE `ur_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
@@ -240,7 +240,7 @@ DEALLOCATE PREPARE version_drop_stmt;
 SET @version_count_sql = IF(
     EXISTS (SELECT 1 FROM information_schema.columns
         WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'usr_version'),
-    'SELECT COUNT(*) INTO @version_non_null_count FROM `users` WHERE `usr_version` IS NOT NULL',
+    'SET @version_non_null_count = (SELECT COUNT(*) FROM `users` WHERE `usr_version` IS NOT NULL)',
     'SET @version_non_null_count = 1'
 );
 PREPARE version_count_stmt FROM @version_count_sql;
