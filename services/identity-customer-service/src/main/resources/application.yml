@@ -9,17 +9,27 @@ spring:
   application:
     name: identity-customer-service
   datasource:
-    url: ${CUSTOMER_DB_URL}
-    username: ${CUSTOMER_DB_USERNAME}
-    password: ${CUSTOMER_DB_PASSWORD}
+    url: ${SPRING_DATASOURCE_URL:${CUSTOMER_DB_URL}}
+    username: ${SPRING_DATASOURCE_USERNAME:${CUSTOMER_DB_USERNAME}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${CUSTOMER_DB_PASSWORD}}
     driver-class-name: com.mysql.cj.jdbc.Driver
   flyway:
     enabled: true
-    locations: classpath:db/service-migration/customer
+    locations: classpath:db/service-migration
     baseline-on-migrate: ${CUSTOMER_FLYWAY_BASELINE:false}
     baseline-version: 1
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}}
+    properties:
+      security.protocol: ${SPRING_KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+      sasl.mechanism: ${SPRING_KAFKA_SASL_MECHANISM:PLAIN}
+      sasl.jaas.config: ${SPRING_KAFKA_SASL_JAAS_CONFIG:}
+      ssl.truststore.location: ${SPRING_KAFKA_SSL_TRUSTSTORE_LOCATION:}
+      ssl.truststore.password: ${SPRING_KAFKA_SSL_TRUSTSTORE_PASSWORD:}
+      ssl.keystore.location: ${SPRING_KAFKA_SSL_KEYSTORE_LOCATION:}
+      ssl.keystore.password: ${SPRING_KAFKA_SSL_KEYSTORE_PASSWORD:}
+      ssl.key.password: ${SPRING_KAFKA_SSL_KEY_PASSWORD:}
+      ssl.endpoint.identification.algorithm: ${SPRING_KAFKA_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM:}
 app:
   customer:
     default-risk-category: ${CUSTOMER_DEFAULT_RISK_CATEGORY:LOW}

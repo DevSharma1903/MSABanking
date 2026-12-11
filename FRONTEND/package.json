@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "scripts": {
     "start": "ng serve",
-    "build": "ng build",
+    "build": "node scripts/build.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:mpin": "node scripts/check-mpin-flow.mjs",
     "check:password-reset": "node scripts/check-password-reset.mjs"

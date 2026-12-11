@@ -87,7 +87,7 @@
             </resource>
             <resource>
                 <directory>${project.basedir}/../../BACKEND/src/main/resources/db/service-migration/customer</directory>
-                <targetPath>db/service-migration/customer</targetPath>
+                <targetPath>db/service-migration</targetPath>
                 <includes>
                     <include>V1__initial_schema.sql</include><include>V2__identity_security_admin.sql</include>
                     <include>V3__bank_officer_role.sql</include><include>V4__restore_audit_metadata.sql</include>
@@ -100,6 +100,11 @@
                     <include>V15__drop_empty_generic_version_columns.sql</include>
                     <include>V16__password_reset_otps.sql</include>
                 </includes>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/../../BACKEND/src/main/resources/db/tidb-migration/customer</directory>
+                <targetPath>db/tidb-migration</targetPath>
+                <includes><include>V*.sql</include></includes>
             </resource>
         </resources>
         <plugins>

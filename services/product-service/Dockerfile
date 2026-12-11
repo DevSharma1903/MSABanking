@@ -4,6 +4,7 @@ WORKDIR /workspace/services/product-service
 COPY services/product-service/pom.xml ./pom.xml
 COPY services/product-service/src ./src
 COPY BACKEND/src/main/resources/db/service-migration /workspace/BACKEND/src/main/resources/db/service-migration
+COPY BACKEND/src/main/resources/db/tidb-migration /workspace/BACKEND/src/main/resources/db/tidb-migration
 RUN --mount=type=secret,id=norton-root-ca,target=/run/secrets/norton-root.cer,required=false \
     if [ -s /run/secrets/norton-root.cer ]; then \
       keytool -importcert -noprompt -trustcacerts -alias norton-webmail-shield-root \
@@ -14,5 +15,6 @@ RUN --mount=type=secret,id=norton-root-ca,target=/run/secrets/norton-root.cer,re
 FROM eclipse-temurin:17-jre
 WORKDIR /app
 COPY --from=build /workspace/services/product-service/target/product-service-0.1.0-SNAPSHOT.jar /app/app.jar
+ENV JAVA_TOOL_OPTIONS="-Xmx256m -Xms128m -XX:+UseSerialGC -XX:MaxMetaspaceSize=96m"
 EXPOSE 8082
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["sh", "-c", "[ -z \"$KAFKA_TRUSTSTORE_B64\" ] || printf %s \"$KAFKA_TRUSTSTORE_B64\" | base64 -d > /tmp/kafka.truststore.jks; [ -z \"$KAFKA_KEYSTORE_B64\" ] || printf %s \"$KAFKA_KEYSTORE_B64\" | base64 -d > /tmp/kafka.keystore.p12; exec java -jar /app/app.jar"]

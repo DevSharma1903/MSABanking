@@ -1,5 +1,5 @@
+declare const API_BASE_URL: string;
+
 export const environment = {
-  // Use a relative URL when the frontend and API share an origin. Set this to
-  // the deployed API origin when they are hosted separately.
-  apiBaseUrl: '',
+  apiBaseUrl: typeof API_BASE_URL !== 'undefined' ? API_BASE_URL : '',
 };
