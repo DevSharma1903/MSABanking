@@ -52,12 +52,18 @@ EXECUTE forex_migration_stmt;
 DEALLOCATE PREPARE forex_migration_stmt;
 
 -- Replace these checks even when an earlier V20 attempt stopped part-way through.
-ALTER TABLE forex_requests DROP CHECK IF EXISTS ck_forex_status;
+SET @ddl = IF((SELECT COUNT(*) FROM information_schema.check_constraints WHERE constraint_schema = DATABASE() AND constraint_name = 'ck_forex_status') > 0, 'ALTER TABLE forex_requests DROP CHECK ck_forex_status', 'SELECT 1');
+PREPARE forex_migration_stmt FROM @ddl;
+EXECUTE forex_migration_stmt;
+DEALLOCATE PREPARE forex_migration_stmt;
 
 ALTER TABLE forex_requests
     ADD CONSTRAINT ck_forex_status CHECK (fr_status IN ('REQUESTED','CANCELLED','COMPLETED'));
 
-ALTER TABLE forex_requests DROP CHECK IF EXISTS ck_forex_completed_terms;
+SET @ddl = IF((SELECT COUNT(*) FROM information_schema.check_constraints WHERE constraint_schema = DATABASE() AND constraint_name = 'ck_forex_completed_terms') > 0, 'ALTER TABLE forex_requests DROP CHECK ck_forex_completed_terms', 'SELECT 1');
+PREPARE forex_migration_stmt FROM @ddl;
+EXECUTE forex_migration_stmt;
+DEALLOCATE PREPARE forex_migration_stmt;
 
 ALTER TABLE forex_requests
     ADD CONSTRAINT ck_forex_completed_terms CHECK (
@@ -110,7 +116,10 @@ INSERT IGNORE INTO chart_of_accounts(coa_code, coa_name, coa_type, coa_active) V
     ('FOREX_CLEARING', 'Forex conversion clearing', 'LIABILITY', TRUE),
     ('FOREX_FEE_INCOME', 'Forex service fee income', 'INCOME', TRUE);
 
-ALTER TABLE fd_journals DROP CHECK IF EXISTS fd_journals_fj_operation_check;
+SET @ddl = IF((SELECT COUNT(*) FROM information_schema.check_constraints WHERE constraint_schema = DATABASE() AND constraint_name = 'fd_journals_fj_operation_check') > 0, 'ALTER TABLE fd_journals DROP CHECK fd_journals_fj_operation_check', 'SELECT 1');
+PREPARE forex_migration_stmt FROM @ddl;
+EXECUTE forex_migration_stmt;
+DEALLOCATE PREPARE forex_migration_stmt;
 
 ALTER TABLE fd_journals ADD CONSTRAINT fd_journals_fj_operation_check
     CHECK (fj_operation IN ('FUNDING','INTEREST','SETTLEMENT','DEMO_OPENING','TELLER_DEPOSIT','TELLER_WITHDRAWAL','TRANSFER','WITHDRAWAL','LOAN_DISBURSEMENT','FOREX'));
