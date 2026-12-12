@@ -15,8 +15,7 @@
 INSERT IGNORE INTO chart_of_accounts(coa_code,coa_name,coa_type,coa_active)
 VALUES ('CURRENT_ACCOUNT','Current account customer liability','LIABILITY',TRUE);
 
-ALTER TABLE fd_journals
-    DROP CHECK fd_journals_fj_operation_check,
-    ADD CONSTRAINT fd_journals_fj_operation_check
-        CHECK (fj_operation IN ('FUNDING','INTEREST','SETTLEMENT','DEMO_OPENING','TELLER_DEPOSIT','TELLER_WITHDRAWAL','TRANSFER','WITHDRAWAL','LOAN_DISBURSEMENT','FOREX','SAVINGS_INTEREST'));
+ALTER TABLE fd_journals DROP CHECK fd_journals_fj_operation_check;
+ALTER TABLE fd_journals ADD CONSTRAINT fd_journals_fj_operation_check
+    CHECK (fj_operation IN ('FUNDING','INTEREST','SETTLEMENT','DEMO_OPENING','TELLER_DEPOSIT','TELLER_WITHDRAWAL','TRANSFER','WITHDRAWAL','LOAN_DISBURSEMENT','FOREX','SAVINGS_INTEREST'));
 

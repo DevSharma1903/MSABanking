@@ -1,16 +1,15 @@
-﻿ALTER TABLE savings_accounts
-    ADD COLUMN sa_account_type VARCHAR(20) NOT NULL DEFAULT 'SAVINGS',
-    ADD COLUMN sa_product_id BIGINT NULL,
-    ADD COLUMN sa_product_code VARCHAR(80) NULL,
-    ADD COLUMN sa_product_name VARCHAR(255) NULL,
-    ADD COLUMN sa_minimum_balance DECIMAL(18,4) NOT NULL DEFAULT 0,
-    ADD COLUMN sa_interest_terms JSON NULL,
-    ADD COLUMN sa_interest_start_date DATE NULL,
-    DROP CHECK savings_accounts_sa_status_check,
-    ADD CONSTRAINT savings_accounts_sa_status_check CHECK (sa_status IN ('ACTIVE','INACTIVE','CLOSED')),
-    ADD CONSTRAINT savings_accounts_sa_account_type_check CHECK (sa_account_type IN ('SAVINGS','CURRENT')),
-    ADD CONSTRAINT savings_accounts_sa_minimum_balance_check CHECK (sa_minimum_balance >= 0),
-    ADD INDEX idx_savings_holder_type (sa_holder_id,sa_account_type);
+﻿ALTER TABLE savings_accounts ADD COLUMN sa_account_type VARCHAR(20) NOT NULL DEFAULT 'SAVINGS';
+ALTER TABLE savings_accounts ADD COLUMN sa_product_id BIGINT NULL;
+ALTER TABLE savings_accounts ADD COLUMN sa_product_code VARCHAR(80) NULL;
+ALTER TABLE savings_accounts ADD COLUMN sa_product_name VARCHAR(255) NULL;
+ALTER TABLE savings_accounts ADD COLUMN sa_minimum_balance DECIMAL(18,4) NOT NULL DEFAULT 0;
+ALTER TABLE savings_accounts ADD COLUMN sa_interest_terms JSON NULL;
+ALTER TABLE savings_accounts ADD COLUMN sa_interest_start_date DATE NULL;
+ALTER TABLE savings_accounts DROP CHECK savings_accounts_sa_status_check;
+ALTER TABLE savings_accounts ADD CONSTRAINT savings_accounts_sa_status_check CHECK (sa_status IN ('ACTIVE','INACTIVE','CLOSED'));
+ALTER TABLE savings_accounts ADD CONSTRAINT savings_accounts_sa_account_type_check CHECK (sa_account_type IN ('SAVINGS','CURRENT'));
+ALTER TABLE savings_accounts ADD CONSTRAINT savings_accounts_sa_minimum_balance_check CHECK (sa_minimum_balance >= 0);
+ALTER TABLE savings_accounts ADD INDEX idx_savings_holder_type (sa_holder_id,sa_account_type);
 
 CREATE TABLE savings_account_status_audit (
     sasa_id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,

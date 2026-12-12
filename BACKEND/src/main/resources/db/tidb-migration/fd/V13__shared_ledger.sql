@@ -12,17 +12,15 @@ INSERT IGNORE INTO chart_of_accounts(coa_code, coa_name, coa_type, coa_active) V
     ('CASH_TELLER', 'Teller cash', 'ASSET', TRUE),
     ('DEMO_SUSPENSE', 'Demonstration opening equity', 'EQUITY', TRUE);
 
-ALTER TABLE fd_journals
-    DROP CHECK fd_journals_fj_operation_check,
-    ADD CONSTRAINT fd_journals_fj_operation_check
-        CHECK (fj_operation IN ('FUNDING','INTEREST','SETTLEMENT','DEMO_OPENING','TELLER_DEPOSIT','TELLER_WITHDRAWAL','TRANSFER')),
-    ADD COLUMN fj_created_by VARCHAR(255) NULL;
+ALTER TABLE fd_journals DROP CHECK fd_journals_fj_operation_check;
+ALTER TABLE fd_journals ADD CONSTRAINT fd_journals_fj_operation_check
+    CHECK (fj_operation IN ('FUNDING','INTEREST','SETTLEMENT','DEMO_OPENING','TELLER_DEPOSIT','TELLER_WITHDRAWAL','TRANSFER'));
+ALTER TABLE fd_journals ADD COLUMN fj_created_by VARCHAR(255) NULL;
 
-ALTER TABLE fd_journal_lines
-    ADD COLUMN jl_savings_account_id BIGINT NULL,
-    ADD INDEX idx_fd_journal_lines_savings_account (jl_savings_account_id),
-    ADD CONSTRAINT fd_journal_lines_savings_account_fk FOREIGN KEY (jl_savings_account_id)
-        REFERENCES savings_accounts(sa_account_id);
+ALTER TABLE fd_journal_lines ADD COLUMN jl_savings_account_id BIGINT NULL;
+ALTER TABLE fd_journal_lines ADD INDEX idx_fd_journal_lines_savings_account (jl_savings_account_id);
+ALTER TABLE fd_journal_lines ADD CONSTRAINT fd_journal_lines_savings_account_fk FOREIGN KEY (jl_savings_account_id)
+    REFERENCES savings_accounts(sa_account_id);
 
 CREATE TABLE fd_ledger_cutover (
     flc_singleton_id TINYINT NOT NULL PRIMARY KEY CHECK (flc_singleton_id = 1),
