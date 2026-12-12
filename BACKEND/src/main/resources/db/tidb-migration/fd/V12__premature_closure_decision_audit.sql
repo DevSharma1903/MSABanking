@@ -1,7 +1,11 @@
 ALTER TABLE fd_premature_closure
-    DROP CHECK ck_fd_premature_closure_status,
+    DROP CHECK ck_fd_premature_closure_status;
+
+ALTER TABLE fd_premature_closure
     ADD CONSTRAINT ck_fd_premature_closure_status
-        CHECK (fpc_status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED')),
+        CHECK (fpc_status IN ('PENDING', 'APPROVED', 'REJECTED', 'EXPIRED'));
+
+ALTER TABLE fd_premature_closure
     ADD COLUMN fpc_decision_by BIGINT NULL,
     ADD COLUMN fpc_decision_at DATETIME(6) NULL,
     ADD COLUMN fpc_decision_reason VARCHAR(500) NULL;
