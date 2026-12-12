@@ -29,6 +29,7 @@ import {
 import { PreferredCurrency } from '../../../core/models/auth.models';
 import { INDIA_LOCATIONS, INDIA_STATES } from './india-location-data';
 import { passwordPolicyIssues } from '../../../shared/password-policy';
+import { environment } from '../../../../environments/environment';
 
 const CURRENCY_FOCAL_POINTS: Record<
   PreferredCurrency,
@@ -86,6 +87,7 @@ const CURRENCY_FOCAL_POINTS: Record<
   ],
 })
 export class Signup {
+  readonly emailVerificationBypass = environment.emailVerificationBypass;
   private readonly translations = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   readonly reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -239,7 +241,7 @@ export class Signup {
       });
 
     this.accountGroup.get('email')!.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.emailVerified = false;
+      this.emailVerified = this.emailVerificationBypass;
       this.emailCodeSent = false;
       this.emailCode = '';
       this.emailStatus = '';
@@ -386,7 +388,7 @@ export class Signup {
       this.accountGroup.get('password')?.markAsTouched();
       return;
     }
-    if (this.isLastStep && !this.emailVerified) {
+    if (this.isLastStep && !this.emailVerificationBypass && !this.emailVerified) {
       this.errorMessage = 'Verify your email before creating your account.';
       return;
     }
@@ -410,7 +412,7 @@ export class Signup {
   }
 
   submit(): void {
-    if (this.passwordsMismatch || this.form.invalid || this.passwordIssues.length || !this.emailVerified) {
+    if (this.passwordsMismatch || this.form.invalid || this.passwordIssues.length || (!this.emailVerificationBypass && !this.emailVerified)) {
       this.form.markAllAsTouched();
 
       this.errorMessage =

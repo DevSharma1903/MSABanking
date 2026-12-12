@@ -30,7 +30,7 @@
           "configurations": {
             "production": {
               "optimization": { "fonts": false },
-              "define": { "API_BASE_URL": "\"\"" },
+              "define": { "API_BASE_URL": "\"\"", "EMAIL_VERIFICATION_BYPASS": "false" },
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",

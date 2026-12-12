@@ -46,6 +46,7 @@ app:
     secret: ${JWT_SECRET}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
   auth:
+    email-verification-bypass: ${EMAIL_VERIFICATION_BYPASS:false}
     customer-idle-seconds: ${CUSTOMER_IDLE_TIMEOUT_SECONDS:300}
     customer-max-seconds: ${CUSTOMER_MAX_SESSION_SECONDS:1800}
     admin-idle-seconds: ${ADMIN_IDLE_TIMEOUT_SECONDS:900}

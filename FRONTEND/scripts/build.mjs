@@ -15,6 +15,7 @@ if (!productionBuild) {
 
 productionBuild.define ??= {};
 productionBuild.define.API_BASE_URL = JSON.stringify(process.env.API_BASE_URL ?? '');
+productionBuild.define.EMAIL_VERIFICATION_BYPASS = process.env.EMAIL_VERIFICATION_BYPASS === 'true' ? 'true' : 'false';
 
 try {
   await writeFile(angularConfigPath, `${JSON.stringify(angularConfig, null, 2)}\n`);

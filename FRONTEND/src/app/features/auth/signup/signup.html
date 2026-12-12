@@ -66,7 +66,7 @@
             <input type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
             <span class="glass-field__error" *ngIf="showError(accountGroup,'email')"> {{ (errorText(accountGroup,'email','Email')) | translate }} </span>
           </label>
-          <div class="signup-email-verification">
+          <div class="signup-email-verification" *ngIf="!emailVerificationBypass">
             <button type="button" class="glass-btn glass-btn--ghost" (click)="sendEmailCode()" [disabled]="sendingEmailCode || emailVerified">
               {{ (sendingEmailCode ? 'Sending…' : emailVerified ? 'Email verified' : emailCodeSent ? 'Resend code' : 'Send email code') | translate }}
             </button>

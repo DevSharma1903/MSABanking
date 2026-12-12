@@ -54,6 +54,7 @@ public class AuthController {
     private final String mailFrom;
     private final String mailApiUrl;
     private final String mailApiKey;
+    private final boolean emailVerificationBypass;
     private final SecureRandom random = new SecureRandom();
     private final ConcurrentHashMap<String, EmailChallenge> emailChallenges = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, LoginChallenge> loginEmailChallenges = new ConcurrentHashMap<>();
@@ -71,7 +72,8 @@ public class AuthController {
                           @Value("${app.auth.password-reset-from:no-reply@localhost}") String mailFrom,
                           @Value("${app.auth.password-reset-api-url:https://api.brevo.com/v3/smtp/email}") String mailApiUrl,
                           RestClient.Builder mailApiBuilder,
-                          @Value("${app.auth.password-reset-api-key:}") String mailApiKey) {
+                          @Value("${app.auth.password-reset-api-key:}") String mailApiKey,
+                          @Value("${app.auth.email-verification-bypass:false}") boolean emailVerificationBypass) {
         this.jdbc = jdbc;
         this.passwords = passwords;
         this.jwtKey = Decoders.BASE64.decode(secret);
@@ -83,6 +85,7 @@ public class AuthController {
         this.mailFrom = mailFrom;
         this.mailApiUrl = mailApiUrl;
         this.mailApiKey = mailApiKey;
+        this.emailVerificationBypass = emailVerificationBypass;
         this.mailApi = mailApiBuilder.build();
     }
 
@@ -90,7 +93,7 @@ public class AuthController {
                           TotpService totp, CustomerRiskConfiguration customerRisk, String mailFrom,
                           String mailApiUrl, RestClient.Builder mailApiBuilder, String mailApiKey) {
         this(jdbc, passwords, secret, jwtExpiry, totp, customerRisk, 300, 1800, 900, 28800,
-                mailFrom, mailApiUrl, mailApiBuilder, mailApiKey);
+                mailFrom, mailApiUrl, mailApiBuilder, mailApiKey, false);
     }
 
     @PostMapping("/email/verification/send")
@@ -173,7 +176,7 @@ public class AuthController {
     public JwtResponse register(@Valid @RequestBody RegisterRequest request) {
         String normalizedEmail = request.email.trim().toLowerCase(java.util.Locale.ROOT);
         Instant verificationExpiry = verifiedEmails.get(normalizedEmail);
-        if (verificationExpiry == null || verificationExpiry.isBefore(Instant.now())) {
+        if (!emailVerificationBypass && (verificationExpiry == null || verificationExpiry.isBefore(Instant.now()))) {
             verifiedEmails.remove(normalizedEmail);
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Verify your email before creating an account.");
         }
@@ -196,15 +199,15 @@ public class AuthController {
             jdbc.update("INSERT INTO customers(cus_user_id,cus_customer_number,cus_legal_entity_type,cus_risk_category) VALUES(?,?,?,?)", userId, "CUS-"+UUID.randomUUID().toString().replace("-", "").substring(0,12).toUpperCase(), request.legalEntityType, customerRisk.defaultCategory());
             long customerId = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
             jdbc.update("INSERT INTO customer_details(cud_customer_id,cud_full_name) VALUES(?,?)", customerId, request.fullName);
-            jdbc.update("INSERT INTO customer_emails(cem_customer_id,cem_email_address,cem_contact_type,cem_is_primary_signup,cem_is_primary,cem_is_verified,cem_verification_method) VALUES(?,?,'PRIMARY',1,1,1,'EMAIL_OTP')", customerId, normalizedEmail);
+            jdbc.update("INSERT INTO customer_emails(cem_customer_id,cem_email_address,cem_contact_type,cem_is_primary_signup,cem_is_primary,cem_is_verified,cem_verification_method) VALUES(?,?,'PRIMARY',1,1,1,?)", customerId, normalizedEmail, emailVerificationBypass ? "TEST_BYPASS" : "EMAIL_OTP");
             if (request.phone != null && !request.phone.isBlank()) jdbc.update("INSERT INTO customer_phone_numbers(cph_customer_id,cph_phone_number,cph_contact_type,cph_is_primary_signup,cph_is_primary) VALUES(?,?,'PRIMARY',1,1)", customerId, request.phone);
             jdbc.update("INSERT INTO customer_addresses(cad_customer_id,cad_address_type,cad_address_line,cad_city,cad_state,cad_postal_code,cad_is_primary,cad_is_verified,cad_created_by) VALUES(?,'PRIMARY',?,?,?,?,1,0,?)", customerId, request.address, request.city, request.state, request.postalCode, username);
             UserSnapshots.writeUserSnapshot(jdbc, userId);
-            if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            if (verificationExpiry != null && TransactionSynchronizationManager.isSynchronizationActive()) {
                 TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                     @Override public void afterCommit() { verifiedEmails.remove(normalizedEmail, verificationExpiry); }
                 });
-            } else {
+            } else if (verificationExpiry != null) {
                 verifiedEmails.remove(normalizedEmail, verificationExpiry);
             }
             return new JwtResponse(true, null, "Bearer", username, normalizedEmail, List.of("ROLE_CUSTOMER"));
@@ -227,7 +230,7 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password");
         }
         List<String> roles=jdbc.queryForList("SELECT r.rol_role_code FROM roles r JOIN user_roles ur ON ur.ur_role_id=r.rol_role_id WHERE ur.ur_user_id=?",String.class,userId);
-        if (roles.contains("ROLE_CUSTOMER") && !roles.contains("ROLE_ADMIN")) {
+        if (!emailVerificationBypass && roles.contains("ROLE_CUSTOMER") && !roles.contains("ROLE_ADMIN")) {
             String email=jdbc.query("SELECT e.cem_email_address FROM customer_emails e JOIN customers c ON c.cus_customer_id=e.cem_customer_id WHERE c.cus_user_id=? AND e.cem_is_primary=1 AND e.cem_is_verified=1 LIMIT 1",rs->rs.next()?rs.getString(1):null,userId);
             if (email == null || mailApiKey == null || mailApiKey.isBlank()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "A verified email address is required for customer sign-in.");
             String challengeKey = Long.toString(userId);
