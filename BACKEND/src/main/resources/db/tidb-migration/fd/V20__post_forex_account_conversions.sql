@@ -52,24 +52,12 @@ EXECUTE forex_migration_stmt;
 DEALLOCATE PREPARE forex_migration_stmt;
 
 -- Replace these checks even when an earlier V20 attempt stopped part-way through.
-SET @ddl = IF((SELECT COUNT(*) FROM information_schema.table_constraints
-    WHERE constraint_schema = DATABASE() AND table_name = 'forex_requests'
-      AND constraint_name = 'ck_forex_status' AND constraint_type = 'CHECK') > 0,
-    'ALTER TABLE forex_requests DROP CHECK ck_forex_status', 'SELECT 1');
-PREPARE forex_migration_stmt FROM @ddl;
-EXECUTE forex_migration_stmt;
-DEALLOCATE PREPARE forex_migration_stmt;
+ALTER TABLE forex_requests DROP CHECK IF EXISTS ck_forex_status;
 
 ALTER TABLE forex_requests
     ADD CONSTRAINT ck_forex_status CHECK (fr_status IN ('REQUESTED','CANCELLED','COMPLETED'));
 
-SET @ddl = IF((SELECT COUNT(*) FROM information_schema.table_constraints
-    WHERE constraint_schema = DATABASE() AND table_name = 'forex_requests'
-      AND constraint_name = 'ck_forex_completed_terms' AND constraint_type = 'CHECK') > 0,
-    'ALTER TABLE forex_requests DROP CHECK ck_forex_completed_terms', 'SELECT 1');
-PREPARE forex_migration_stmt FROM @ddl;
-EXECUTE forex_migration_stmt;
-DEALLOCATE PREPARE forex_migration_stmt;
+ALTER TABLE forex_requests DROP CHECK IF EXISTS ck_forex_completed_terms;
 
 ALTER TABLE forex_requests
     ADD CONSTRAINT ck_forex_completed_terms CHECK (
@@ -122,13 +110,7 @@ INSERT IGNORE INTO chart_of_accounts(coa_code, coa_name, coa_type, coa_active) V
     ('FOREX_CLEARING', 'Forex conversion clearing', 'LIABILITY', TRUE),
     ('FOREX_FEE_INCOME', 'Forex service fee income', 'INCOME', TRUE);
 
-SET @ddl = IF((SELECT COUNT(*) FROM information_schema.table_constraints
-    WHERE constraint_schema = DATABASE() AND table_name = 'fd_journals'
-      AND constraint_name = 'fd_journals_fj_operation_check' AND constraint_type = 'CHECK') > 0,
-    'ALTER TABLE fd_journals DROP CHECK fd_journals_fj_operation_check', 'SELECT 1');
-PREPARE forex_migration_stmt FROM @ddl;
-EXECUTE forex_migration_stmt;
-DEALLOCATE PREPARE forex_migration_stmt;
+ALTER TABLE fd_journals DROP CHECK IF EXISTS fd_journals_fj_operation_check;
 
 ALTER TABLE fd_journals ADD CONSTRAINT fd_journals_fj_operation_check
     CHECK (fj_operation IN ('FUNDING','INTEREST','SETTLEMENT','DEMO_OPENING','TELLER_DEPOSIT','TELLER_WITHDRAWAL','TRANSFER','WITHDRAWAL','LOAN_DISBURSEMENT','FOREX'));
